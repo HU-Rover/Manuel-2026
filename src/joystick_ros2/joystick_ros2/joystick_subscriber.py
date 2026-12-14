@@ -14,22 +14,15 @@ class JoystickSubscriber(Node):
         topic = self.get_parameter('topic').value
 
         self.subscription = self.create_subscription(Joy, topic, self.callback, 10)
-        self.last_buttons = []
 
         self.get_logger().info(f'Listening on /{topic}...')
 
     def callback(self, msg: Joy):
-        # Axes: range -1.0 to 1.0
-        axes = ', '.join(f'{i}:{a:+.2f}' for i, a in enumerate(msg.axes))
-        self.get_logger().info(f'Axes -> {axes}', throttle_duration_sec=0.5)
-
-        # Buttons: only log when pressed / released
-        for i, b in enumerate(msg.buttons):
-            prev = self.last_buttons[i] if i < len(self.last_buttons) else 0
-            if b != prev:
-                state = 'pressed' if b else 'released'
-                self.get_logger().info(f'Button {i} {state}')
-        self.last_buttons = list(msg.buttons)
+        # Axes (-1.0 to 1.0) and buttons (0/1) side by side on one line
+        axes = ' '.join(f'{a:+.2f}' for a in msg.axes)
+        buttons = ' '.join(str(b) for b in msg.buttons)
+        # Print every received message (continuous, same rate as /joy)
+        self.get_logger().info(f'Axes: {axes} | Buttons: {buttons}')
 
 
 def main(args=None):

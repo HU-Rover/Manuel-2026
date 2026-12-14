@@ -23,7 +23,7 @@ class JoystickPublisher(Node):
 
         self.declare_parameter('device', '/dev/input/js0')
         self.declare_parameter('topic', 'joy')
-        self.declare_parameter('rate', 50.0)       # Hz
+        self.declare_parameter('rate', 10.0)       # Hz
         self.declare_parameter('deadzone', 0.05)
 
         self.device = self.get_parameter('device').value

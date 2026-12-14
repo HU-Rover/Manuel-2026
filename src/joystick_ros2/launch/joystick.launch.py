@@ -20,7 +20,7 @@ def generate_launch_description():
             parameters=[{
                 'device': device,
                 'topic': joy_topic,
-                'rate': 50.0,
+                'rate': 10.0,
                 'deadzone': 0.05,
             }],
         ),
