@@ -14,9 +14,9 @@ class JoystickReader(Node):
         # Parameters (axis/button indices depend on the joystick)
         self.declare_parameter('joy_topic', 'joy')
         self.declare_parameter('cmd_vel_topic', 'cmd_vel')
-        self.declare_parameter('linear_axis', 1)    # left stick up/down
-        self.declare_parameter('angular_axis', 0)   # left stick left/right
-        self.declare_parameter('enable_button', 0)  # e.g. A / X button
+        self.declare_parameter('linear_axis', 1)    # Extreme 3D Pro: stick forward/back
+        self.declare_parameter('angular_axis', 0)   # Extreme 3D Pro: stick left/right
+        self.declare_parameter('enable_button', 0)  # Extreme 3D Pro: trigger
         self.declare_parameter('linear_scale', 0.5)
         self.declare_parameter('angular_scale', 1.0)
         self.declare_parameter('print_raw', True)

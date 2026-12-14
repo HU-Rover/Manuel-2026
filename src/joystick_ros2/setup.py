@@ -26,6 +26,7 @@ setup(
             'joystick_publisher = joystick_ros2.joystick_publisher:main',
             'joystick_reader = joystick_ros2.joystick_reader:main',
             'joystick_subscriber = joystick_ros2.joystick_subscriber:main',
+            'joystick_serial = joystick_ros2.joystick_serial:main',
         ],
     },
 )
