@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Joystick'i /dev/input/jsX üzerinden okuyup sensor_msgs/Joy olarak yayınlar."""
+"""Reads a joystick from /dev/input/jsX and publishes it as sensor_msgs/Joy."""
 import os
 import select
 import struct
@@ -8,7 +8,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Joy
 
-# Linux joystick olay formatı: zaman(uint32), değer(int16), tip(uint8), numara(uint8)
+# Linux joystick event format: time(uint32), value(int16), type(uint8), number(uint8)
 JS_EVENT_FMT = 'IhBB'
 JS_EVENT_SIZE = struct.calcsize(JS_EVENT_FMT)
 JS_EVENT_BUTTON = 0x01
@@ -39,15 +39,15 @@ class JoystickPublisher(Node):
         self.open_device()
 
         self.timer = self.create_timer(1.0 / rate, self.update)
-        self.get_logger().info(f"{self.device} okunuyor, /{topic} topic'ine yayınlanıyor")
+        self.get_logger().info(f'Reading {self.device}, publishing on /{topic}')
 
     def open_device(self):
         try:
             self.fd = os.open(self.device, os.O_RDONLY | os.O_NONBLOCK)
-            self.get_logger().info(f'Joystick açıldı: {self.device}')
+            self.get_logger().info(f'Joystick opened: {self.device}')
         except OSError as e:
             self.fd = None
-            self.get_logger().warn(f'Joystick açılamadı ({e}), tekrar denenecek...',
+            self.get_logger().warn(f'Could not open joystick ({e}), retrying...',
                                    throttle_duration_sec=2.0)
 
     def read_events(self):
@@ -57,8 +57,8 @@ class JoystickPublisher(Node):
                 break
             data = os.read(self.fd, JS_EVENT_SIZE)
             if len(data) < JS_EVENT_SIZE:
-                # Aygıt okunabilir görünüp veri vermiyorsa bağlantı kopmuştur
-                raise OSError('joystick bağlantısı koptu')
+                # Device is readable but returns no data: it was disconnected
+                raise OSError('joystick disconnected')
             _, value, ev_type, number = struct.unpack(JS_EVENT_FMT, data)
             ev_type &= ~JS_EVENT_INIT
 
@@ -68,7 +68,7 @@ class JoystickPublisher(Node):
                 v = value / 32767.0
                 if abs(v) < self.deadzone:
                     v = 0.0
-                # ROS kuralı: yukarı/sol pozitif olsun diye işareti ters çevir
+                # ROS convention: invert sign so that up/left is positive
                 self.axes[number] = -max(-1.0, min(1.0, v))
             elif ev_type == JS_EVENT_BUTTON:
                 while len(self.buttons) <= number:
@@ -82,7 +82,7 @@ class JoystickPublisher(Node):
         try:
             self.read_events()
         except OSError:
-            self.get_logger().error('Joystick bağlantısı koptu!')
+            self.get_logger().error('Joystick disconnected!')
             os.close(self.fd)
             self.fd = None
             self.axes, self.buttons = [], []
